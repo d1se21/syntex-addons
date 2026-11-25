@@ -12,6 +12,7 @@ const EXT = 'board'
 const FENCE = 'syntex-board'
 const CLIP = 'syntex-board:'
 const NS = 'http://www.w3.org/2000/svg'
+// (24: the dots about as far apart as those of the graph; 12 for a moment on 25.11.2026 was too close)
 const GRID = 24
 
 const COLORS = ['', '#8ab4f8', '#f28b82', '#fdd663', '#81c995', '#c58af9', '#fcad70', '#78d9ec', '#ff8bcb']
@@ -166,7 +167,13 @@ const ICONS = {
   keys: 'M3 7h18v10H3zM7 10.5h.01M11 10.5h.01M15 10.5h.01M8 14h8',
   name: 'M4 7V5h16v2M12 5v14M9 19h6',
   shapes: 'M4 4h7v7H4zM17.5 4a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M7.5 13.5l3.5 6.5H4zM17.5 13l3.5 3.5-3.5 3.5-3.5-3.5z',
-  plus: 'M12 5v14M5 12h14'
+  plus: 'M12 5v14M5 12h14',
+  // the column on the right (1.6.0)
+  minus: 'M5 12h14',
+  sliders: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',
+  reset: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4',
+  help: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM9.6 9.6a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .8-1 1.4v.6M12 16.6h.01',
+  moreV: 'M12 5h.01M12 12h.01M12 19h.01'
 }
 /**
  * The box of an icon, moved onto its drawing so that the icon is in the middle of its button (the hand and the
@@ -189,8 +196,25 @@ const DOCK_ICONS = {
   media: 'M3.5 2.5h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM2.5 11l3-3 2.6 2.6 1.9-1.9 3.5 3.5M10.5 4.6a.9.9 0 1 0 0 1.8.9.9 0 1 0 0-1.8',
   frame: 'M3.5 5.5h9a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1zM2.5 2.5h5',
   arrow: 'M2.5 8h11M9.5 4l4 4-4 4',
-  chevronUp: 'M4.5 10 8 6.5l3.5 3.5'
+  chevronUp: 'M4.5 10 8 6.5l3.5 3.5',
+  // the kinds of arrows (1.6.0): the menu of the arrow in the dock
+  'arrow-curve': 'M2.5 13C3.5 7 7.5 4.5 13.5 4.5M10.5 1.5l3 3-3 3',
+  'arrow-elbow': 'M2.5 13.5H7.5V4.5h6M10.5 1.5l3 3-3 3',
+  'arrow-both': 'M2.5 8h11M6.5 4l-4 4 4 4M9.5 4l4 4-4 4',
+  'arrow-line': 'M2.5 8h11',
+  'arrow-dashed': 'M2.5 8h2M7 8h2M11.5 8h2M9.5 4l4 4-4 4',
+  'arrow-dotted': 'M2.5 8h.01M5.5 8h.01M8.5 8h.01M11.5 8h2M9.5 4l4 4-4 4'
 }
+/** The kinds of arrows: chosen in the menu of the arrow in the dock, the kind new arrows are drawn in (1.6.0). */
+const ARROW_KINDS = [
+  { id: 'straight', icon: 'arrow', ru: 'Прямая', en: 'Straight', props: {} },
+  { id: 'curve', icon: 'arrow-curve', ru: 'Изогнутая', en: 'Curved', props: { curve: true } },
+  { id: 'elbow', icon: 'arrow-elbow', ru: 'Ломаная', en: 'Elbow', props: { elbow: true } },
+  { id: 'both', icon: 'arrow-both', ru: 'В обе стороны', en: 'Two-way', props: { head: 'both' } },
+  { id: 'line', icon: 'arrow-line', ru: 'Без стрелок', en: 'No heads', props: { head: 'none' } },
+  { id: 'dashed', icon: 'arrow-dashed', ru: 'Пунктирная', en: 'Dashed', props: { style: 'dashed' } },
+  { id: 'dotted', icon: 'arrow-dotted', ru: 'Из точек', en: 'Dotted', props: { style: 'dotted' } }
+]
 const boxes = new Map()
 const boxOf = (name, set = ICONS, size = 24) => {
   const key = size + ':' + name
@@ -217,7 +241,7 @@ const boxOf = (name, set = ICONS, size = 24) => {
 const icon = (name) => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   svg.setAttribute('viewBox', boxOf(name))
-  svg.setAttribute('class', 'bd-ico' + (name === 'more' || name === 'grid' ? ' bd-ico-dots' : ''))
+  svg.setAttribute('class', 'bd-ico' + (name === 'more' || name === 'moreV' || name === 'grid' ? ' bd-ico-dots' : ''))
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path')
   p.setAttribute('d', ICONS[name])
   svg.append(p)
@@ -388,12 +412,45 @@ export default {
       }
     }
 
-    // notes sent to the board while its tab is not open: added once it is
+    // 1.6.0 (25.11.2026, the user): each board in a tab of its own, as a note, several open at once (Syntex with API 14);
+    // an older Syntex keeps the one tab "Boards" with the boards chosen in it
+    const tabs = typeof api.files?.view === 'function'
+    // the boards open now (one a tab), and the one used last (where "Add to the board" puts a note)
+    const controllers = new Set()
     let controller = null
+    // notes sent to the board while its tab is not open: added once it is
     let pendingNotes = []
     // a board file clicked while the tab is not open: shown once it is
     let pendingOpen = null
-    const openBoards = () => api.views.open('main')
+    // a board just made, its name ready to be typed over when its tab opens
+    let focusTitleFor = null
+    /** A new board under the default name in this folder ("Untitled", "Untitled 1"...), opened in a tab of its own. */
+    const newBoardFile = async (dir = '', focus = false) => {
+      if (dir && !(await api.vault.exists(dir))) await files.folder(dir)
+      const name = tt('Без названия', 'Untitled')
+      const taken = new Set(api.vault.listFiles().map((x) => x.toLowerCase()))
+      const at = dir ? dir + '/' : ''
+      let next = `${at}${name}.${EXT}`
+      for (let i = 1; taken.has(next.toLowerCase()); i++) next = `${at}${name} ${i}.${EXT}`
+      // (a new board under the name of one that was renamed or deleted: its hint is shown again)
+      const seen = data().hintsDone ?? []
+      if (seen.includes(next)) api.data.set({ ...data(), hintsDone: seen.filter((x) => x !== next) })
+      // (an empty file is an empty board: left untouched, it goes away when its tab closes)
+      await api.vault.write(next, '', true)
+      toBottom(next)
+      if (focus) focusTitleFor = next
+      api.vault.open(next)
+      return next
+    }
+    /** The rail and Ctrl+Alt+B: the board used last (or a new one when there are none). */
+    const openBoards = () => {
+      if (!tabs) return api.views.open('main')
+      const all = boardPaths()
+      const last = data().last
+      const p = all.includes(last) ? last : all[0]
+      if (p) api.vault.open(p)
+      else void newBoardFile('')
+    }
     const openBoardFile = (p) => {
       if (controller) {
         openBoards()
@@ -404,8 +461,10 @@ export default {
       }
     }
 
-    // a click on a .board file (in the tree, a link, the search) opens it here
-    api.files.handle(EXT, openBoardFile)
+    // a click on a .board file (in the tree, a link, the search) opens it: in a tab of its own (API 14), or in the tab
+    // of the boards
+    if (tabs) api.files.view(EXT, { mount: (el, file) => mountBoards(el, file) })
+    else api.files.handle(EXT, openBoardFile)
 
     /**
      * Boards of versions before 1.3 were notes (Boards/Name.md with a block of data): each is moved to Boards/Name.board
@@ -444,7 +503,12 @@ export default {
 
     /* ====================================================================== the tab */
 
-    const mountBoards = (root) => {
+    const mountBoards = (root, file = null) => {
+      // (one board, the file of its tab: API 14)
+      const single = !!file
+      // (the instance the rest of the add-on talks to; made below)
+      let me = null
+      const unmountSteps = []
       root.classList.add('bd-root')
       let path = ''
       let board = null
@@ -546,16 +610,33 @@ export default {
       }
       snapBtn.onclick = () => setSnap(!snapOn())
       syncSnap()
-      const zoomBox = el('div', { className: 'bd-zoombox' }, [
-        undoBtn,
-        redoBtn,
-        el('span', { className: 'bd-zoom-sep' }),
-        snapBtn,
-        el('span', { className: 'bd-zoom-sep' }),
-        el('button', { textContent: '−', title: tt('Уменьшить (Ctrl+−)', 'Zoom out (Ctrl+−)'), onclick: () => zoomBy(1 / 1.25) }),
+      // 1.6.0 (25.11.2026, the user: as in Obsidian Canvas): the view, the zoom, the history and the keys in a column of
+      // buttons on the right, in groups; the percentage is in the tooltip of "100%" (its menu on a right click)
+      const sideBtn = (ico, tip, onclick, cls = '') => {
+        const b = el('button', { className: 'bd-side-btn ' + cls, title: tip, onclick }, [icon(ico)])
+        b.setAttribute('aria-label', tip)
+        return b
+      }
+      const sideView = sideBtn('sliders', tt('Вид: сетка, привязка, колесо мыши, мини-карта', 'View: the grid, snapping, the mouse wheel, the minimap'), (e) => board && menuLeftOf(e, viewMenu()))
+      const sideReset = sideBtn('reset', tt('Масштаб 100% (Shift+0)', 'Zoom to 100% (Shift+0)'), () => board && zoom100())
+      sideReset.addEventListener('contextmenu', (e) => {
+        e.preventDefault()
+        if (board) menuLeftOf(e, zoomMenu())
+      })
+      const zoomBox = el('div', { className: 'bd-zoombox bd-side' }, [
+        el('div', { className: 'bd-side-group' }, [sideView, snapBtn]),
+        el('div', { className: 'bd-side-group' }, [
+          sideBtn('plus', tt('Увеличить (Ctrl+=)', 'Zoom in (Ctrl+=)'), () => zoomBy(1.25)),
+          sideReset,
+          sideBtn('fit', tt('Вписать всё (Shift+1)', 'Fit everything (Shift+1)'), () => board && fit()),
+          sideBtn('minus', tt('Уменьшить (Ctrl+−)', 'Zoom out (Ctrl+−)'), () => zoomBy(1 / 1.25))
+        ]),
+        el('div', { className: 'bd-side-group' }, [undoBtn, redoBtn]),
+        // (the percentage itself, unseen: read by what reads the zoom)
         zoomLabel,
-        el('button', { textContent: '+', title: tt('Увеличить (Ctrl+=)', 'Zoom in (Ctrl+=)'), onclick: () => zoomBy(1.25) })
+        el('div', { className: 'bd-side-group' }, [sideBtn('help', tt('Горячие клавиши (?)', 'Keys (?)'), () => showKeys())])
       ])
+      zoomLabel.hidden = true
       // bottom right: the minimap, folded into a button when asked (remembered), unseen when everything is in view
       const mini = el('canvas', { className: 'bd-mini', width: 180, height: 120 })
       const miniFold = el('button', { className: 'bd-mini-fold', title: tt('Свернуть мини-карту', 'Fold the minimap') }, [icon('chevron')])
@@ -680,7 +761,8 @@ export default {
         canvas.dataset.grid = board.settings.grid
         drawGrid()
         zoomLabel.textContent = Math.round(k * 100) + '%'
-        miniBox.hidden = board.settings.minimap === false
+        sideReset.title = tt('Масштаб ', 'Zoom ') + zoomLabel.textContent + tt(' — щелчок: 100% (Shift+0), правый щелчок: меню', ': a click sets 100% (Shift+0), a right click opens the menu')
+        miniBox.hidden = board.settings.minimap !== true
         if (selLink) drawLinks()
         placeFloat()
         drawMini()
@@ -705,19 +787,28 @@ export default {
         if (kind !== 'dots' && kind !== 'lines') return
         const { x, y, k } = board.view
         let step = GRID * k
-        while (step < 14) step *= 2
+        while (step < 16) step *= 2
         const css = getComputedStyle(canvas)
         const first = (o) => ((o % step) + step) % step
         if (kind === 'dots') {
-          ctx.fillStyle = css.getPropertyValue('--border-2').trim() || '#555'
-          // (a square of whole pixels, two across at the usual zoom of the screen: as bright as the dots were, sharp,
-          // the same everywhere; a smoothed circle of less than two pixels came out dim)
-          const d = Math.max(2, Math.round(2 * dpr))
-          const h = Math.floor(d / 2)
+          // round dots as those of the graph (25.11.2026): one small picture of a dot, put on whole pixels of the screen,
+          // so that all of them come out alike
+          const dot = document.createElement('canvas')
+          const d = Math.max(3, Math.round(2.4 * dpr)) + 2
+          dot.width = dot.height = d
+          const g = dot.getContext('2d')
+          g.fillStyle = css.getPropertyValue('--border-2').trim() || '#555'
+          g.beginPath()
+          g.arc(d / 2, d / 2, (d - 2) / 2, 0, Math.PI * 2)
+          g.fill()
+          const h = d / 2
+          // (close together, a little fainter than one alone would be)
+          ctx.globalAlpha = 0.7
           for (let px = first(x); px < W + step; px += step) {
-            const cx = Math.round(px * dpr) - h
-            for (let py = first(y); py < H + step; py += step) ctx.fillRect(cx, Math.round(py * dpr) - h, d, d)
+            const cx = Math.round(px * dpr - h)
+            for (let py = first(y); py < H + step; py += step) ctx.drawImage(dot, cx, Math.round(py * dpr - h))
           }
+          ctx.globalAlpha = 1
         } else {
           ctx.fillStyle = css.getPropertyValue('--border').trim() || '#444'
           const t = Math.max(1, Math.round(dpr))
@@ -999,7 +1090,8 @@ export default {
       const addLink = (from, to, fromSide, toSide) => {
         if (from === to || board.links.some((l) => l.from === from && l.to === to)) return null
         const auto = autoSides(byId(from), byId(to))
-        const l = { id: uid(), from, to, fromSide: fromSide ?? auto.from, toSide: toSide ?? auto.to, head: 'end', style: 'solid' }
+        const kind = ARROW_KINDS.find((k) => k.id === data().lastArrow) ?? ARROW_KINDS[0]
+        const l = { id: uid(), from, to, fromSide: fromSide ?? auto.from, toSide: toSide ?? auto.to, head: 'end', style: 'solid', ...kind.props }
         board.links.push(l)
         drawLinks()
         commit()
@@ -1112,9 +1204,20 @@ export default {
         if (!node) return
         const body = node.querySelector('.bd-body')
         body.replaceChildren()
-        node.className = `bd-card t-${card.type}` + (sel.has(card.id) ? ' on' : '') + (card.locked ? ' locked' : '') + (card.color ? ' colored' : '') + (hitIds.has(card.id) ? ' hit' : '')
+        node.className =
+          `bd-card t-${card.type}` +
+          (sel.has(card.id) ? ' on' : '') +
+          (card.locked ? ' locked' : '') +
+          (card.color ? ' colored' : '') +
+          (hitIds.has(card.id) ? ' hit' : '') +
+          // (the look chosen in "Style", 25.11.2026: no fill or a solid one, a dashed line or none, a line of its own colour)
+          (card.fill ? ' fill-' + card.fill : '') +
+          (card.line ? ' line-' + card.line : '') +
+          (card.lineColor ? ' has-line' : '')
         if (card.color || card.type === 'sticky') node.style.setProperty('--c', card.color || STICKY)
         else node.style.removeProperty('--c')
+        if (card.lineColor) node.style.setProperty('--sl', card.lineColor)
+        else node.style.removeProperty('--sl')
         const fs = FONTS[clamp((card.fs ?? 1) | 0, 0, 3)]
         body.style.fontSize = fs + 'px'
         if (card.type === 'text' || card.type === 'sticky') {
@@ -1312,25 +1415,21 @@ export default {
             floatBtn('samesize', tt('Одинаковый размер', 'Same size'), (e) => menuAtButton(e, arrangeMenu(cards)[2].children)),
             floatBtn('frame', tt('Обернуть в рамку (Ctrl+G)', 'Wrap in a frame (Ctrl+G)'), () => wrapInFrame(cards)),
             fsep(),
-            colorBtn(colorMenu(cards), ''),
+            colorBtn(cards.every(styled) ? styleMenu(cards) : colorMenu(cards), ''),
             more(multiMenu)
           )
         } else if (cards.length === 1) {
           const c = cards[0]
           box = rectOf(c)
           const one = [c]
-          const color = () => colorBtn(colorMenu(one), c.color || (c.type === 'sticky' ? STICKY : ''))
+          const color = () => colorBtn(styled(c) ? styleMenu(one) : colorMenu(one), c.color || (c.type === 'sticky' ? STICKY : ''))
           const size = () => floatBtn('textsize', tt('Размер текста', 'Text size'), (e) => menuAtButton(e, fontMenu(one)))
           const arrow = () => floatBtn('arrow', tt('Стрелка отсюда (A)', 'Arrow from here (A)'), () => startArrowMode(c))
           const open = (title) => floatBtn('open', title, () => activate(c))
           const parts = []
           if (c.type === 'text' || c.type === 'sticky') {
             parts.push(color(), size())
-            parts.push(
-              c.type === 'text'
-                ? floatBtn('sticky', tt('Превратить в стикер', 'Make it a sticky note'), () => ((c.type = 'sticky'), (c.color ??= STICKY), rebuildOne(c)))
-                : floatBtn('card', tt('Превратить в карточку', 'Make it a plain card'), () => ((c.type = 'text'), rebuildOne(c)))
-            )
+            if (c.type === 'sticky') parts.push(floatBtn('card', tt('Превратить в карточку', 'Make it a plain card'), () => ((c.type = 'text'), (c.fill = 'solid'), rebuildOne(c))))
             parts.push(fsep(), arrow())
           } else if (c.type === 'shape') {
             parts.push(
@@ -1748,7 +1847,7 @@ export default {
       /** Double click: edit a card of text, open a note or a link. */
       /** A file of a card opened where it opens: a board here, a note in Syntex, anything else in its program. */
       const openAny = (p) => {
-        if (/\.board$/i.test(p)) void controller?.open(p)
+        if (/\.board$/i.test(p)) void me?.open(p)
         else if (/\.md$/i.test(p)) api.vault.open(p)
         else void files.openFile(p)
       }
@@ -2106,7 +2205,6 @@ export default {
         const done = () => temp.setAttribute('visibility', 'hidden')
         showMenu(s.x + 6, s.y + 6, [
           { label: tt('Карточка', 'Card'), hint: 'T', action: () => (done(), connectNew(from, fromSide, p, { type: 'text' })) },
-          { label: tt('Стикер', 'Sticky note'), hint: 'S', action: () => (done(), connectNew(from, fromSide, p, { type: 'sticky', color: STICKY })) },
           { label: tt(shape.ru, shape.en), icon: '◇', action: () => (done(), connectNew(from, fromSide, p, { type: 'shape', shape: shape.id })) },
           {
             label: tt('Заметка из хранилища…', 'Note from the vault…'),
@@ -2614,12 +2712,13 @@ export default {
 
       /* ====================================================================== menus */
 
-      const showMenu = (x, y, items) =>
+      const showMenu = (x, y, items, cls = '') =>
         api.ui.popup({
           x,
           y,
           mount: (box, close) => {
             box.classList.add('bd-menu')
+            if (cls) box.classList.add(cls)
             box.append(menuList(items, close))
           }
         })
@@ -2628,6 +2727,11 @@ export default {
         const r = (e.currentTarget ?? e.target).getBoundingClientRect()
         const tall = items.filter(Boolean).reduce((n, it) => n + (it.sep ? 11 : it.colors ? 40 : 31), 12)
         showMenu(r.left, up ? r.top - 6 - tall : r.bottom + 6, items)
+      }
+      /** A menu to the left of a button of the column on the right (as wide as it says, to stand right by it). */
+      const menuLeftOf = (e, items) => {
+        const r = (e.currentTarget ?? e.target).getBoundingClientRect()
+        showMenu(r.left - 8 - 270, r.top, items, 'bd-menu-left')
       }
       const menuList = (items, close) => {
         const list = el('div', { className: 'bd-m' })
@@ -2680,10 +2784,41 @@ export default {
       }
 
       const colorMenu = (cards) => [{ colors: { current: cards.length === 1 ? cards[0].color : undefined, pick: (c) => setColor(cards, c) } }]
+      /**
+       * The look of cards and shapes (25.11.2026, the user: shapes as customisable as stickies were, and no stickies):
+       * the colour, the fill (none, light, solid: a solid card is what a sticky note was), the line (solid, dashed, none)
+       * and the colour of the line apart from the colour of the block.
+       */
+      const styled = (c) => c.type === 'shape' || c.type === 'text' || c.type === 'todo' || c.type === 'sticky'
+      const styleMenu = (cards) => {
+        const all = (f) => cards.length > 0 && cards.every(f)
+        const fillOf = (c) => c.fill ?? (c.type === 'sticky' ? 'solid' : 'light')
+        const lineOf = (c) => c.line ?? 'solid'
+        const items = [
+          { label: tt('Цвет', 'Colour'), children: colorMenu(cards) },
+          {
+            label: tt('Заливка', 'Fill'),
+            children: [
+              { label: tt('Без заливки', 'None'), checked: all((c) => fillOf(c) === 'none'), action: () => setProp(cards, 'fill', 'none') },
+              { label: tt('Светлая', 'Light'), checked: all((c) => fillOf(c) === 'light'), action: () => setProp(cards, 'fill', undefined) },
+              { label: tt('Сплошная', 'Solid'), checked: all((c) => fillOf(c) === 'solid'), action: () => setProp(cards, 'fill', 'solid') }
+            ]
+          },
+          {
+            label: tt('Обводка', 'Line'),
+            children: [
+              { label: tt('Сплошная', 'Solid'), checked: all((c) => lineOf(c) === 'solid'), action: () => setProp(cards, 'line', undefined) },
+              { label: tt('Пунктир', 'Dashed'), checked: all((c) => lineOf(c) === 'dashed'), action: () => setProp(cards, 'line', 'dashed') },
+              { label: tt('Без обводки', 'None'), checked: all((c) => lineOf(c) === 'none'), action: () => setProp(cards, 'line', 'none') }
+            ]
+          },
+          { label: tt('Цвет обводки', 'Line colour'), children: [{ colors: { current: cards.length === 1 ? cards[0].lineColor : undefined, pick: (col) => setProp(cards, 'lineColor', col || undefined) } }] }
+        ]
+        return items
+      }
 
       const addItems = (at) => [
         { label: tt('Карточка с текстом', 'Text card'), hint: 'T', action: () => addCard({ type: 'text' }, at) },
-        { label: tt('Стикер', 'Sticky note'), hint: 'S', action: () => addCard({ type: 'sticky', color: STICKY }, at) },
         { label: tt('Чек-лист', 'Check list'), action: () => addCard({ type: 'todo', text: '[ ] ' }, at) },
         { label: tt('Заметка из хранилища…', 'Note from the vault…'), action: () => pickNote(at) },
         { label: tt('Картинка или файл…', 'Picture or file…'), action: () => pickFile(at) },
@@ -2901,12 +3036,12 @@ export default {
         return [
           { label: tt('Новая доска', 'New board'), icon: '+', action: () => void createBoard() },
           ...(paths.length ? [{ sep: true }] : []),
-          ...paths.map((p) => ({ label: p.includes('/') ? `${nameOf(p)}  ·  ${p.slice(0, p.lastIndexOf('/'))}` : nameOf(p), checked: p === path, action: () => void controller?.open(p) }))
+          ...paths.map((p) => ({ label: p.includes('/') ? `${nameOf(p)}  ·  ${p.slice(0, p.lastIndexOf('/'))}` : nameOf(p), checked: p === path, action: () => void me?.open(p) }))
         ]
       }
       /** The keys of the board, in one window ("⋯ → Keys" and "?"). */
       const KEYS = () => [
-        [tt('Блоки', 'Blocks'), [['T', tt('Карточка', 'Card')], ['S', tt('Стикер', 'Sticky note')], ['N', tt('Заметка из хранилища', 'Note from the vault')], ['F', tt('Рамка', 'Frame')], [tt('Двойной щелчок', 'Double click'), tt('Карточка в этом месте', 'A card at this place')], ['Enter', tt('Править текст / открыть', 'Edit the text / open')]]],
+        [tt('Блоки', 'Blocks'), [['T', tt('Карточка', 'Card')], ['N', tt('Заметка из хранилища', 'Note from the vault')], ['F', tt('Рамка', 'Frame')], [tt('Двойной щелчок', 'Double click'), tt('Карточка в этом месте', 'A card at this place')], ['Enter', tt('Править текст / открыть', 'Edit the text / open')]]],
         [tt('Инструменты', 'Tools'), [['V', tt('Выбор', 'Select')], ['H', tt('Рука', 'Hand')], ['A', tt('Стрелка', 'Arrow')], [tt('Пробел + перетаскивание', 'Space + drag'), tt('Двигать поле', 'Move the field')], ['Esc', tt('Снять выделение, выйти из инструмента', 'Clear the choice, leave the tool')]]],
         [tt('Правка', 'Editing'), [['Ctrl+Z / Ctrl+Y', tt('Отменить / повторить', 'Undo / redo')], ['Ctrl+C / X / V', tt('Копировать / вырезать / вставить', 'Copy / cut / paste')], ['Ctrl+Shift+D', tt('Дублировать', 'Duplicate')], ['Ctrl+G', tt('Обернуть в рамку', 'Wrap in a frame')], ['Delete', tt('Удалить', 'Delete')], [tt('Стрелки', 'Arrow keys'), tt('Сдвинуть на шаг сетки (Shift — крупно, Alt — на пиксель)', 'Move by a step of the grid (Shift: big, Alt: a pixel)')], ['Tab', tt('К следующему блоку', 'To the next block')], [tt('Ctrl + перетаскивание', 'Ctrl + drag'), tt('Угол и размер — ровно по сетке', 'The corner and the size even on the grid')], [tt('Alt во время перетаскивания', 'Alt while dragging'), tt('Без привязки к сетке', 'Without snapping to the grid')], [tt('Alt + перетаскивание', 'Alt + drag'), tt('Копия блока', 'A copy of the block')]]],
         [tt('Вид', 'View'), [[tt('Колесо', 'Wheel'), tt('Прокрутка (Shift — вбок)', 'Scroll (Shift: sideways)')], [tt('Ctrl + колесо', 'Ctrl + wheel'), tt('Масштаб', 'Zoom')], ['Shift+1', tt('Вписать всё', 'Fit everything')], ['Shift+2', tt('К выделенному', 'To the selection')], ['Shift+0', '100%'], ['Ctrl+F', tt('Найти на доске', 'Find on the board')], ['?', tt('Это окно', 'This window')]]]
@@ -2948,7 +3083,7 @@ export default {
         },
         { label: tt('Привязка к сетке', 'Snap to the grid'), hint: tt('Alt — без неё', 'Alt: without'), checked: snapOn(), action: () => setSnap(!snapOn()) },
         { label: tt('Направляющие по краям карточек', 'Guides to the edges of cards'), checked: board.settings.guides !== false, action: () => setSetting('guides', board.settings.guides === false) },
-        { label: tt('Мини-карта', 'Minimap'), checked: !miniBox.hidden, action: () => setSetting('minimap', miniBox.hidden) }
+        { label: tt('Мини-карта', 'Minimap'), checked: board.settings.minimap === true, action: () => setSetting('minimap', board.settings.minimap !== true) }
       ]
       const setSetting = (key, value) => {
         board.settings[key] = value
@@ -3066,6 +3201,14 @@ export default {
         return true
       }
       const createBoard = async (dir = '') => {
+        if (single) {
+          // (this board is a new one, empty and untouched: it is the new board, its name ready to be typed; no second "Untitled")
+          if (untouched && untouched === path && !board?.cards.length && (!dir || path.startsWith(dir + '/'))) {
+            editTitle()
+            return path
+          }
+          return newBoardFile(dir, true)
+        }
         // (the empty board made on entering, left untouched, gives way to the new one: no second "Untitled")
         if (untouched && untouched === path) await dropUntouched()
         const next = await makeDefault(dir)
@@ -3094,6 +3237,9 @@ export default {
         }
       }
       const boardMenu = () => [
+        { label: tt('Найти на доске', 'Find on the board'), hint: 'Ctrl+F', disabled: !board || broken, action: () => openSearch() },
+        { label: tt('Вид', 'View'), disabled: !board || broken, children: board ? viewMenu() : [] },
+        { sep: true },
         { label: tt('Новая доска', 'New board'), action: () => void createBoard() },
         { sep: true },
         { label: tt('Переименовать', 'Rename'), action: () => editTitle() },
@@ -3104,6 +3250,7 @@ export default {
             await write()
             const copy = await files.duplicate(path)
             await new Promise((r) => setTimeout(r, 300))
+            if (single) return api.vault.open(copy)
             fillSelect()
             await openPath(copy)
             select.value = copy
@@ -3131,6 +3278,7 @@ export default {
               delete views[gone]
               api.data.set({ ...d, views })
             }
+            if (single) return
             await new Promise((r) => setTimeout(r, 400))
             const left = fillSelect().filter((p) => p !== gone)
             await openPath(left[0] ?? '')
@@ -3595,7 +3743,6 @@ export default {
         } else if (!ctrl && !e.altKey) {
           const here = mouseInside ? mouse : null
           if (code === 'KeyT') addCard({ type: 'text' }, here)
-          else if (code === 'KeyS') addCard({ type: 'sticky', color: STICKY }, here)
           else if (code === 'KeyF') addCard({ type: 'frame', text: '' }, here)
           else if (code === 'KeyN') pickNote(here)
           else if (code === 'KeyA' && sel.size === 1) startArrowMode(selected()[0])
@@ -3650,7 +3797,7 @@ export default {
         board = parsed ?? newBoard()
         const seen = data().views?.[path]
         if (seen && Number.isFinite(seen.k) && Number.isFinite(seen.x) && Number.isFinite(seen.y)) board.view = { ...seen }
-        miniBox.hidden = board.settings.minimap === false
+        miniBox.hidden = board.settings.minimap !== true
         hist = { stack: [snapshot()], i: 0 }
         rebuild()
         applyView()
@@ -3696,7 +3843,7 @@ export default {
         if (!path) {
           // no board yet: an empty one is shown at once, and gets its file when something is put on it
           show(null)
-          if (pendingNotes.length && controller) controller.addNotes(pendingNotes.splice(0))
+          if (pendingNotes.length && me) me.addNotes(pendingNotes.splice(0))
           return
         }
         api.data.set({ ...data(), last: path })
@@ -3707,7 +3854,7 @@ export default {
         } catch {
           show(null)
         }
-        if (pendingNotes.length && controller) controller.addNotes(pendingNotes.splice(0))
+        if (pendingNotes.length && me) me.addNotes(pendingNotes.splice(0))
       }
 
       /* ---------- the dock at the bottom: every tool in one place ---------- */
@@ -3725,7 +3872,6 @@ export default {
       const BLOCKS = [
         // (`acc`: what the hint says is added: "Drag to add a card")
         dockItem('text', 'card', tt('Карточка', 'Card'), 'T', { props: { type: 'text' }, acc: tt('карточку', 'a card') }),
-        dockItem('sticky', 'sticky', tt('Стикер', 'Sticky'), 'S', { props: { type: 'sticky', color: STICKY }, acc: tt('стикер', 'a sticky note') }),
         dockItem('todo', 'todo', tt('Чек-лист', 'Checklist'), '', { props: { type: 'todo', text: '[ ] ' }, rare: true, acc: tt('чек-лист', 'a check list') }),
         dockItem('note', 'note', tt('Заметка', 'Note'), 'N', { pick: 'note', long: tt('Заметка из хранилища', 'Note from the vault'), acc: tt('заметку из хранилища', 'a note from the vault') }),
         dockItem('media', 'media', tt('Файл', 'File'), '', { pick: 'file', long: tt('Картинка или файл', 'Picture or file'), acc: tt('картинку или файл', 'a picture or a file') }),
@@ -3746,10 +3892,19 @@ export default {
         else addCard({ ...item.props }, at, true, snap)
       }
       const shapesPanel = el('div', { className: 'bd-shapes', hidden: true })
-      const toggleShapes = (open = shapesPanel.hidden) => {
+      // (the panel over the dock shows the shapes or, since 1.6.0, the kinds of arrows: one at a time)
+      let panelKind = 'shapes'
+      const toggleShapes = (open, kind = panelKind) => {
+        if (open === undefined) open = shapesPanel.hidden || panelKind !== kind
+        if (kind !== panelKind || (open && kind === 'arrows')) {
+          panelKind = kind
+          shapesPanel.replaceChildren(...(kind === 'arrows' ? arrowsContent() : shapesContent))
+        }
         shapesPanel.hidden = !open
         shapesPanel.classList.remove('dragging')
-        shapesBtn.classList.toggle('on', open)
+        shapesPanel.classList.toggle('bd-arrows', kind === 'arrows')
+        shapesBtn.classList.toggle('on', open && kind === 'shapes')
+        arrowsBtn.classList.toggle('on', open && kind === 'arrows')
       }
       const dockDown = (e, item, b) => {
         if (e.button !== 0 || !board || broken) return
@@ -3862,24 +4017,62 @@ export default {
       }
       const selectTool = modeButton('select', 'pointer', tt('Выбор', 'Select'), 'V', tt('выделять и двигать блоки', 'choose and move blocks'))
       const handTool = modeButton('hand', 'hand', tt('Рука', 'Hand'), 'H', tt('двигать поле', 'move the field'))
-      const arrowTool = modeButton('arrow', 'arrow', tt('Стрелка', 'Arrow'), 'A', tt('потяните от блока к блоку', 'drag from one block to another'))
+      let lastArrow = ARROW_KINDS.some((k) => k.id === data().lastArrow) ? data().lastArrow : 'straight'
+      const arrowKind = () => ARROW_KINDS.find((k) => k.id === lastArrow)
+      const arrowTool = modeButton('arrow', arrowKind().icon, tt('Стрелка', 'Arrow'), 'A', tt('потяните от блока к блоку', 'drag from one block to another'))
+      const arrowsBtn = toolButton('arrows', 'chevronUp', tt('Все виды стрелок', 'All the kinds of arrows'))
+      arrowsBtn.classList.add('bd-dock-more')
+      arrowsBtn.addEventListener('pointerdown', (e) => e.stopPropagation())
+      arrowsBtn.addEventListener('click', () => board && !broken && toggleShapes(undefined, 'arrows'))
+      /** A kind of arrow chosen in the menu: new arrows are of it, and the arrow tool is taken to draw one. */
+      const chooseArrow = (id) => {
+        lastArrow = id
+        api.data.set({ ...data(), lastArrow })
+        toggleShapes(false)
+        if (tool !== 'arrow') setTool('arrow')
+        syncDock()
+      }
+      const arrowsContent = () => [
+        el('div', { className: 'bd-shapes-head', textContent: tt('Вид новых стрелок — выберите и потяните от блока к блоку', 'The kind of new arrows: choose one, then drag from one block to another') }),
+        el(
+          'div',
+          { className: 'bd-shapes-grid' },
+          ARROW_KINDS.map((k) => {
+            const b = el('button', { className: 'bd-dock-btn bd-shape-row' + (k.id === lastArrow ? ' on' : '') })
+            b.dataset.kind = 'arrow-' + k.id
+            b.append(dockIcon(k.icon), el('span', { textContent: tt(k.ru, k.en) }))
+            b.addEventListener('pointerdown', (e) => e.stopPropagation())
+            b.addEventListener('click', () => chooseArrow(k.id))
+            return b
+          })
+        )
+      ]
       const lastItem = { id: 'shape-last', label: tt('Фигура', 'Shape') }
       const shapeMain = toolButton('shape-last', shapeIcon(lastShape), '')
       shapeMain.addEventListener('pointerdown', (e) => dockDown(e, lastItem, shapeMain))
       const shapesBtn = toolButton('shapes', 'chevronUp', tt('Все фигуры блок-схем', 'All the flowchart shapes'))
       shapesBtn.classList.add('bd-dock-more')
       shapesBtn.addEventListener('pointerdown', (e) => e.stopPropagation())
-      shapesBtn.addEventListener('click', () => board && !broken && toggleShapes())
+      shapesBtn.addEventListener('click', () => board && !broken && toggleShapes(undefined, 'shapes'))
       const sep = () => el('span', { className: 'bd-dock-sep' })
-      dock.append(selectTool, handTool, sep(), ...BLOCKS.map(blockButton), sep(), el('span', { className: 'bd-dock-pair' }, [shapeMain, shapesBtn]), sep(), arrowTool)
+      dock.append(selectTool, handTool, sep(), ...BLOCKS.map(blockButton), sep(), el('span', { className: 'bd-dock-pair' }, [shapeMain, shapesBtn]), sep(), el('span', { className: 'bd-dock-pair' }, [arrowTool, arrowsBtn]))
       /** The dock shows the mode in use and the last shape. */
       const syncDock = () => {
         for (const [t, b] of [['select', selectTool], ['hand', handTool], ['arrow', arrowTool]]) b.classList.toggle('on', tool === t)
         const s = SHAPES.find((x) => x.id === lastShape)
         shapeMain.dataset.hint = tipOf({ acc: tt(`фигуру «${s.ru}»`, `the shape "${s.en}"`) })
         shapeMain.firstChild.replaceWith(shapeIcon(lastShape))
+        // (the arrow of the dock shows the kind new arrows are drawn in)
+        const k = arrowKind()
+        if (arrowTool.dataset.icon !== k.id) {
+          arrowTool.dataset.icon = k.id
+          arrowTool.firstChild.replaceWith(dockIcon(k.icon))
+          const tip = tt('Стрелка', 'Arrow') + ': ' + tt(k.ru, k.en).toLowerCase() + ' — ' + tt('потяните от блока к блоку', 'drag from one block to another') + ' · A'
+          arrowTool.dataset.hint = tip
+          arrowTool.setAttribute('aria-label', tip)
+        }
       }
-      shapesPanel.append(
+      const shapesContent = [
         el('div', { className: 'bd-shapes-head', textContent: tt('Фигуры блок-схем — перетащите на доску или щёлкните', 'Flowchart shapes — drag one onto the board or click it') }),
         el('div', { className: 'bd-shapes-grid' }, SHAPES.map((s) => rowButton(shapeItem(s)))),
         el('div', { className: 'bd-shapes-head bd-shapes-more', textContent: tt('Ещё блоки', 'More blocks') }),
@@ -3887,7 +4080,8 @@ export default {
           ...BLOCKS.filter((b) => b.rare).map(rowButton),
           rowButton(dockItem('link', 'link', tt('Ссылка', 'Link'), '', { pick: 'link', long: tt('Ссылка на сайт', 'A web link') }))
         ])
-      )
+      ]
+      shapesPanel.append(...shapesContent)
       canvas.append(shapesPanel)
       // (a wheel over the dock never moves the board; it scrolls the dock sideways when it does not fit)
       for (const box of [dock, shapesPanel]) box.addEventListener('wheel', (e) => e.stopPropagation())
@@ -3906,6 +4100,7 @@ export default {
         if (board && w) applyView()
         // the tab of the boards hidden (another tab in front) or shown again: a board made on entering and left
         // untouched goes away; boards entered again with none make it again
+        if (single) return
         const shown = w > 0
         if (shown === wasShown) return
         wasShown = shown
@@ -4024,7 +4219,7 @@ export default {
         })())
 
       /* ---------- the toolbar: the board and the view only ---------- */
-      const moreBtn = btn('more', (e) => menuAtButton(e, boardMenu()), tt('Меню доски', 'Board menu'), 'bd-icon')
+      const moreBtn = btn('moreV', (e) => menuAtButton(e, boardMenu()), tt('Меню доски', 'Board menu'), 'bd-icon bd-more-v')
       const viewBtn = btn(tt('Вид', 'View'), (e) => board && menuAtButton(e, viewMenu()), tt('Сетка, прилипание, колесо мыши, мини-карта', 'Grid, snapping, the mouse wheel, the minimap'), 'bd-view-btn')
       viewBtn.append(icon('chevron'))
       const findBtn = btn('search', () => board && openSearch(), tt('Найти на доске (Ctrl+F)', 'Find on the board (Ctrl+F)'), 'bd-icon')
@@ -4036,11 +4231,12 @@ export default {
         syncDock()
       }
       select.onchange = () => void openPath(select.value)
-      toolbar.append(title, selectWrap, select, savedMark, moreBtn, el('span', { className: 'bd-grow' }), findBtn, viewBtn)
+      toolbar.append(title, selectWrap, select, savedMark, el('span', { className: 'bd-grow' }), moreBtn)
 
       /* ---------- the controller the rest of the add-on talks to ---------- */
       let knownNotes = api.vault.list().join('\n')
-      controller = {
+      me = {
+        path: () => path,
         addNotes: (paths) => {
           if (!board || broken) {
             pendingNotes.push(...paths)
@@ -4084,6 +4280,8 @@ export default {
             clearTimeout(saveTimer)
             saveTimer = null
             path = ''
+            // (its tab closes with it)
+            if (single) return
             const left = boardPaths().filter((p) => p !== was && !p.startsWith(from + '/'))
             void openPath(left[0] ?? '').then(() => fillSelect())
             return
@@ -4103,6 +4301,8 @@ export default {
           }, 0)
         },
         open: async (p) => {
+          // (another board: in its own tab)
+          if (single) return api.vault.open(p)
           fillSelect()
           await openPath(p)
           fillSelect()
@@ -4110,17 +4310,47 @@ export default {
         },
         create: (dir) => void createBoard(dir)
       }
+      controllers.add(me)
+      controller = me
+      // (the board clicked last is the one "Add to the board" puts a note on)
+      const used = () => {
+        controller = me
+        if (single && path && data().last !== path) api.data.set({ ...data(), last: path })
+      }
+      root.addEventListener('pointerdown', used, true)
+      root.addEventListener('focusin', used)
 
-      void moving.then((moved) => moved && controller?.open(data().last && boardPaths().includes(data().last) ? data().last : boardPaths()[0] ?? '').catch(() => undefined))
-      const paths = fillSelect()
-      const last = data().last
-      const first = pendingOpen && paths.includes(pendingOpen) ? pendingOpen : paths.includes(last) ? last : paths[0] ?? ''
-      pendingOpen = null
-      // (no boards yet: one is made at once, as in Obsidian; it goes away if it is left untouched)
-      initDone = openPath(first).then(() => {
+      if (single) {
+        // the file of the tab; renamed or moved elsewhere (the tree), the board follows
+        const offMove = file.onMove((next) => {
+          if (next && next !== path) {
+            path = next
+            if (document.activeElement !== title) showTitle()
+          }
+        })
+        unmountSteps.push(offMove)
         fillSelect()
-        if (!first && canvas.clientWidth > 0) return enterEmpty()
-      })
+        initDone = openPath(file.path()).then(() => {
+          fillSelect()
+          // (an empty file is a board made and not touched yet: it goes away if its tab is closed so)
+          if (path && lastWritten === '') untouched = path
+          if (path && focusTitleFor === path) {
+            focusTitleFor = null
+            editTitle()
+          }
+        })
+      } else {
+        void moving.then((moved) => moved && me?.open(data().last && boardPaths().includes(data().last) ? data().last : boardPaths()[0] ?? '').catch(() => undefined))
+        const paths = fillSelect()
+        const last = data().last
+        const first = pendingOpen && paths.includes(pendingOpen) ? pendingOpen : paths.includes(last) ? last : paths[0] ?? ''
+        pendingOpen = null
+        // (no boards yet: one is made at once, as in Obsidian; it goes away if it is left untouched)
+        initDone = openPath(first).then(() => {
+          fillSelect()
+          if (!first && canvas.clientWidth > 0) return enterEmpty()
+        })
+      }
       const onResize = () => (board ? (applyView(), undefined) : undefined)
       window.addEventListener('resize', onResize)
 
@@ -4135,7 +4365,9 @@ export default {
         // (the tab closed: the board made on entering and left untouched goes with it)
         void dropUntouched()
         void write()
-        if (controller) controller = null
+        for (const f of unmountSteps) f()
+        controllers.delete(me)
+        if (controller === me) controller = [...controllers].pop() ?? null
       }
     }
 
@@ -4148,7 +4380,8 @@ export default {
       id: 'new',
       name: { ru: 'Новая доска', en: 'New board' },
       run: () => {
-        if (controller) {
+        if (tabs) void newBoardFile('', true)
+        else if (controller) {
           openBoards()
           controller.create('')
         } else {
@@ -4171,7 +4404,8 @@ export default {
             {
               label: { ru: 'Новая доска здесь', en: 'New board here' },
               action: () => {
-                if (controller) controller.create(path)
+                if (tabs) void newBoardFile(path, true)
+                else if (controller) controller.create(path)
                 else {
                   openBoards()
                   setTimeout(() => controller?.create(path), 400)
@@ -4185,24 +4419,39 @@ export default {
             {
               label: { ru: 'Добавить на доску', en: 'Add to the board' },
               action: () => {
-                if (controller) controller.addNotes([path])
-                else pendingNotes.push(path)
-                openBoards()
+                // (on the board used last: added there if it is open, else once it opens; it comes to the front)
+                const last = data().last
+                const open = tabs && [...controllers].find((c) => c.path() && c.path() === last)
+                if (tabs && last && boardPaths().includes(last)) {
+                  if (open) open.addNotes([path])
+                  else pendingNotes.push(path)
+                  api.vault.open(last)
+                } else if (controller) {
+                  controller.addNotes([path])
+                  if (tabs && controller.path()) api.vault.open(controller.path())
+                  else openBoards()
+                } else {
+                  pendingNotes.push(path)
+                  openBoards()
+                }
               }
             }
           ]
     )
-    api.events.on('vault-change', (paths) => void controller?.externalChange(paths))
+    api.events.on('vault-change', (paths) => {
+      for (const c of controllers) void c.externalChange(paths)
+    })
     api.events.on('path-move', ({ from, to }) => {
-      controller?.moved(from, to)
-      // (the tab is closed: the board shown last is still found under its new name next time)
-      if (!controller) {
+      for (const c of controllers) c.moved(from, to)
+      // (no board open: the board shown last is still found under its new name next time)
+      if (!controllers.size) {
         const d = data()
         if (d.last && (d.last === from || d.last.startsWith(from + '/'))) api.data.set({ ...d, last: to === null ? '' : to + d.last.slice(from.length) })
       }
     })
     api.onDispose(() => {
-      void controller?.flush()
+      for (const c of controllers) void c.flush()
+      controllers.clear()
       controller = null
       pendingNotes = []
     })
@@ -4230,6 +4479,8 @@ export default {
       .bd-grow { flex: 1; }
       .bd-canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; outline: none; cursor: default; touch-action: none; user-select: none; }
       .bd-gridc { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+      /* (the grid fades out toward the top edge: no dots under the name of the board, 25.11.2026) */
+      .bd-gridc { -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 30px, #000 80px); mask-image: linear-gradient(to bottom, transparent 0, transparent 30px, #000 80px); }
       .bd-canvas.hand, .bd-canvas.panning { cursor: grab; }
       .bd-canvas.panning { cursor: grabbing; }
       .bd-canvas.arrowing { cursor: crosshair; }
@@ -4412,6 +4663,18 @@ export default {
 
       /* ---- 1.5: the layout of the field (the board above, the tools below, the history and the zoom at the left, the map at the right) ---- */
       .bd-toolbar { gap: 6px; }
+      /* 1.5.9 (25.11.2026, the user): no strip of its own above the field: the bar lies over the field, which goes on
+         under it to the top of the tab, as in Obsidian; only its buttons take the mouse */
+      .bd-root { position: relative; }
+      .bd-toolbar { position: absolute; top: 0; left: 0; right: 0; z-index: 1; border-bottom: 0; background: none; pointer-events: none; }
+      .bd-toolbar > :not(.bd-grow, .bd-saved) { pointer-events: auto; }
+      .bd-canvas { z-index: 0; }
+      /* 1.6.0: a picture no longer cuts the dots on its sides and its handles (the picture itself is cut, inside) */
+      .bd-card.t-image { overflow: visible; }
+      .bd-card.t-image > .bd-body { border-radius: inherit; overflow: hidden; }
+      /* the kind of arrow in use, in the menu of the arrows */
+      .bd-shapes .bd-dock-btn.bd-shape-row.on { background: var(--bg-hover); color: var(--text); }
+      .bd-shapes .bd-dock-btn.bd-shape-row .bd-dico { width: 18px; height: 18px; flex: none; }
       /* (the title is as wide as the name, so that its arrow and the menu stay by it) */
       .bd-title { field-sizing: content; width: auto; min-width: 72px; max-width: 320px; }
       .bd-boards { width: 26px; height: 30px; margin-left: -4px; border-radius: 7px; color: var(--text-3); display: flex; align-items: center; justify-content: center; }
@@ -4588,6 +4851,56 @@ export default {
       /* the snapping to the grid at the bottom left, by the zoom */
       .bd-zoombox .bd-snap { color: var(--text-3); }
       .bd-zoombox .bd-snap.on { color: var(--text); }
+
+      /* ---- 1.6.0 (25.11.2026, the user: closer to Obsidian Canvas): the view, the zoom, the history and the keys in a
+         column of small buttons on the right, in groups; the dock bigger and plainer ---- */
+      .bd-zoombox.bd-side { left: auto; right: 12px; top: 56px; bottom: auto; flex-direction: column; align-items: stretch; gap: 8px; padding: 0; background: none; border: 0; border-radius: 0; overflow: visible; }
+      .bd-side-group { display: flex; flex-direction: column; border-radius: 8px; background: var(--float-bg); border: 1px solid var(--border-2); box-shadow: 0 4px 12px rgb(0 0 0 / .2); overflow: hidden; }
+      .bd-zoombox.bd-side .bd-side-group > button { width: 40px; min-width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 0; color: var(--text-2); }
+      .bd-zoombox.bd-side .bd-side-group > button:hover { background: var(--bg-hover); color: var(--text); }
+      /* (as big as the icons of the rail of Syntex: 18 px of the screen) */
+      .bd-zoombox.bd-side .bd-ico { width: 22.5px; height: 22.5px; }
+      .bd-zoombox.bd-side .bd-snap { color: var(--text-3); }
+      .bd-zoombox.bd-side .bd-snap.on { color: var(--text); }
+      .bd-btn.bd-more-v { border: 0; background: none; box-shadow: none; color: var(--text-2); }
+      .bd-btn.bd-more-v:hover { background: var(--bg-hover); color: var(--text); }
+      .bd-more-v .bd-ico { width: 22.5px; height: 22.5px; }
+      .bd-menu.bd-menu-left { width: 270px; box-sizing: border-box; }
+      .bd-dock { bottom: 12px; gap: 0; padding: 3px; border-radius: 9px; box-shadow: 0 4px 14px rgb(0 0 0 / .25); max-width: calc(100% - 140px); }
+      .bd-dock .bd-dock-btn:not(.bd-dock-more) { width: 46px; min-width: 46px; height: 46px; }
+      .bd-dock .bd-dock-btn.bd-dock-more { height: 46px; }
+      .bd-dock .bd-dico { width: 24px; height: 24px; }
+      .bd-dock .bd-dock-shape { height: 20px; max-width: 32px; }
+      .bd-canvas.bd-compact .bd-dock .bd-dock-btn:not(.bd-dock-more) { width: 40px; min-width: 40px; height: 40px; }
+      .bd-canvas.bd-compact .bd-dock .bd-dock-btn.bd-dock-more { height: 40px; }
+      .bd-canvas.bd-compact .bd-dock .bd-dico { width: 22px; height: 22px; }
+      .bd-shapes { bottom: 74px; }
+      /* the look chosen in "Style" (25.11.2026): the fill and the line of shapes and cards */
+      .bd-card.t-shape.fill-none .bd-shape-fill { fill: transparent; }
+      .bd-card.t-shape.fill-solid .bd-shape-fill { fill: var(--c, #9aa0a6); }
+      .bd-card.t-shape.has-line .bd-shape-fill, .bd-card.t-shape.has-line .bd-shape-line { stroke: var(--sl); }
+      .bd-card.t-shape.line-dashed .bd-shape-fill { stroke-dasharray: 8 5; }
+      .bd-card.t-shape.line-none .bd-shape-fill { stroke: transparent; }
+      .bd-card.t-shape.on.on .bd-shape-fill { stroke: var(--accent); }
+      .bd-card:not(.t-shape).fill-none { background: transparent; box-shadow: none; }
+      .bd-card:not(.t-shape).fill-solid { background: var(--c, #9aa0a6); border-color: transparent; box-shadow: 0 4px 12px rgb(0 0 0 / .28); }
+      .bd-card.colored.fill-solid:not(.t-shape) { border-top: 1px solid transparent; }
+      .bd-card:not(.t-shape).has-line { border-color: var(--sl); }
+      .bd-card.colored.has-line:not(.t-shape):not(.fill-solid) { border-top-color: var(--c); }
+      .bd-card:not(.t-shape).line-dashed { border-style: dashed; }
+      .bd-card:not(.t-shape).line-none { border-color: transparent; }
+      /* (on a solid fill the text is dark, as it was on a sticky note) */
+      .bd-card.fill-solid .bd-text, .bd-card.fill-solid .bd-edit, .bd-card.fill-solid .bd-shape-text { color: #1e2127; }
+      .bd-card.fill-solid .bd-text { font-weight: 500; }
+      .bd-card.fill-solid a { color: #1d4ea8; }
+      .bd-card:not(.t-shape).fill-solid.on { box-shadow: 0 0 0 2px var(--accent), 0 4px 12px rgb(0 0 0 / .28); }
+      /* every icon of the board with the lines of the icons of Syntex: 1.5 px on the screen whatever its size (the
+         window is drawn at 80%: 1.875 px of the page), not a share of its grid of 24, which came out under a pixel */
+      .bd-ico path { vector-effect: non-scaling-stroke; stroke-width: 1.875px; }
+      .bd-ico.bd-ico-dots path { stroke-width: 3.25px; }
+      .bd-dico path, .bd-dock .bd-dock-btn .bd-ico path, .bd-dock .bd-dock-shape path { stroke-width: 1.875px; }
+      .bd-dock .bd-dock-btn .bd-ico.bd-ico-dots path { stroke-width: 3.25px; }
+      .bd-dock .bd-dock-btn.on .bd-dico path, .bd-dock .bd-dock-btn.on .bd-dock-shape path { stroke-width: 2.25px; }
     `)
   }
 }
