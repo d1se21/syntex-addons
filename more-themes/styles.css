@@ -195,7 +195,15 @@
 .mt-card-del:hover { color: var(--danger-text); border-color: var(--danger-text); }
 
 /* your colours: four round wells, each opens the picker */
-.mt-wells { display: flex; align-items: flex-end; gap: 10px; }
+.srow:has(.mt-wells) { flex-direction: column; align-items: stretch; gap: 10px; }
+.srow-control:has(.mt-wells) { flex: 1 1 auto; }
+.mt-wells { display: grid; width: 100%; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px 6px; }
+.mt-well { text-align: center; min-width: 0; overflow-wrap: anywhere; }
+.mt-wells .mt-reset { grid-column: 1 / 3; justify-self: end; }
+.mt-wells .mt-save { grid-column: 3 / 5; justify-self: start; }
+:root .dockview-theme-syntex { --dv-sash-color: var(--mt-divider, transparent); }
+.logo-tab .logo-word { color: var(--mt-name, inherit); }
+.cm-host .cm-editor .cm-content { color: var(--mt-editor, inherit); }
 .mt-well { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--text-muted); }
 .mt-well-btn { width: 25px; height: 25px; border-radius: 50%; border: 1px solid var(--border-2); box-shadow: inset 0 0 0 2px var(--bg-panel); transition: border-color 0.12s, transform 0.12s; }
 .mt-well-btn:hover { border-color: var(--outline); transform: scale(1.08); }

@@ -34,8 +34,12 @@ const DEFAULTS = { dark: 'default', light: 'default' }
 const KEYS = [
   { id: 'bg', label: { ru: 'Фон', en: 'Background' } },
   { id: 'panel', label: { ru: 'Панели', en: 'Panels' } },
-  { id: 'text', label: { ru: 'Текст', en: 'Text' } },
-  { id: 'accent', label: { ru: 'Акцент', en: 'Accent' } }
+  { id: 'text', label: { ru: 'Интерфейс', en: 'Interface' } },
+  { id: 'accent', label: { ru: 'Акцент', en: 'Accent' } },
+  { id: 'divider', label: { ru: 'Разделители', en: 'Dividers' } },
+  { id: 'logo', label: { ru: 'Логотип', en: 'Logo' } },
+  { id: 'word', label: { ru: 'Название', en: 'App name' } },
+  { id: 'editor', label: { ru: 'Текст заметок', en: 'Note text' } }
 ]
 const START = {
   dark: { bg: '#1e2127', panel: '#22262c', text: '#ffffff', accent: '#ffffff' },
@@ -95,8 +99,11 @@ function palette(kind, c) {
     '--float-bg': dark ? mix(panel, text, 0.06) : bg,
     '--drag-bg': dark ? mix(panel, text, 0.07) : bg,
     '--drag-border': mix(bg, text, 0.2),
-    '--logo-hi': text,
-    '--logo-lo': mix(text, bg, 0.4),
+    '--logo-hi': c.logo ?? text,
+    '--mt-name': c.word ?? text,
+    '--mt-divider': c.divider ?? 'transparent',
+    '--mt-editor': c.editor ?? mix(text, bg, 0.14),
+    '--logo-lo': mix(c.logo ?? text, bg, 0.4),
     '--toggle-off': mix(bg, text, dark ? 0.18 : 0.2),
     '--ov': dark ? '255 255 255' : '0 0 0',
     '--selection': alpha(accent, dark ? 0.26 : 0.22),
@@ -135,6 +142,13 @@ export default {
     const say = (t) => (typeof t === 'string' ? t : ru() ? t.ru : t.en)
     const settings = () => ({ ...DEFAULTS, ...api.data.get({}) })
     const colours = (kind) => ({ ...START[kind], ...(settings().custom?.[kind] ?? {}) })
+    // Derived defaults remain linked to the base palette until explicitly changed.
+    const wellColour = (kind, key) => {
+      const c = colours(kind)
+      if (c[key]) return c[key]
+      if (key === 'divider') return mix(c.bg, c.text, kind === 'dark' ? 0.1 : 0.12)
+      return key === 'editor' ? mix(c.text, c.bg, 0.14) : c.text
+    }
     // the themes the user saved under a name: { dark: [{ id, name, colours }], light: [...] }; chosen, they are
     // "p-<id>"
     const presets = (kind) => (Array.isArray(settings().presets?.[kind]) ? settings().presets[kind] : [])
@@ -324,12 +338,12 @@ export default {
       pic.style.borderColor = mix(c.bg, c.text, 0.14)
       const side = el('i', 'mt-card-side')
       side.style.background = c.panel
-      side.style.borderColor = mix(c.panel, c.text, 0.1)
+      side.style.borderColor = c.divider ?? mix(c.panel, c.text, 0.1)
       const lines = el('span', 'mt-card-lines')
       for (const w of [70, 92, 54]) {
         const l = el('i')
         l.style.width = w + '%'
-        l.style.background = mix(c.text, c.bg, w === 70 ? 0 : 0.45)
+        l.style.background = mix(c.editor ?? c.text, c.bg, w === 70 ? 0 : 0.45)
         lines.append(l)
       }
       const dot = el('i', 'mt-card-dot')
@@ -387,12 +401,19 @@ export default {
           const well = el('button', 'mt-well-btn', { title: say(k.label) })
           well.dataset.key = k.id
           well.setAttribute('aria-label', say(k.label))
-          well.style.background = colours(kind)[k.id]
+          well.style.background = wellColour(kind, k.id)
           well.onclick = () => {
-            if (settings()[kind] !== 'custom') set({ [kind]: 'custom' })
+            const active = settings()[kind]
+            if (active !== 'custom') {
+              if (active !== 'default') {
+                const custom = { ...(settings().custom ?? {}), [kind]: { ...cardColours(kind, active) } }
+                set({ [kind]: 'custom', custom })
+                writeCustom()
+              } else set({ [kind]: 'custom' })
+            }
             openPicker(
               well,
-              colours(kind)[k.id],
+              wellColour(kind, k.id),
               (c) => {
                 well.style.background = c
                 writeCustom({ [kind]: { [k.id]: c } })
@@ -410,7 +431,7 @@ export default {
           wells[k.id] = well
         }
         const draw = () => {
-          for (const k of KEYS) wells[k.id].style.background = colours(kind)[k.id]
+          for (const k of KEYS) wells[k.id].style.background = wellColour(kind, k.id)
         }
         const reset = el('button', 'btn mt-reset', { textContent: ru() ? 'Сбросить' : 'Reset', title: ru() ? 'Вернуть цвета Syntex' : 'Back to the colours of Syntex' })
         reset.onclick = () => {

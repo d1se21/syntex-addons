@@ -76,10 +76,10 @@
         "en": "More Themes"
       },
       "description": {
-        "ru": "Новые цвета для Syntex: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Сепия, высокий контраст и свои цвета (фон, панели, текст, акцент), которые можно сохранить как тему со своим названием. Тёмная и светлая тема выбираются отдельно в настройках аддона; какая работает сейчас, решает тема Syntex (тёмная, светлая или как в системе).",
-        "en": "New colours for Syntex: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Sepia, high contrast and your own colours (background, panels, text, accent), which can be saved as a theme with a name. The dark and the light theme are chosen apart in the add-on's settings; which one is on is decided by the theme of Syntex (dark, light or as the system)."
+        "ru": "Новые цвета для Syntex: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Сепия, высокий контраст и свои цвета (фон, панели, текст интерфейса, акцент, разделители, логотип, название и текст заметок), которые можно сохранить как тему со своим названием. Тёмная и светлая тема выбираются отдельно в настройках аддона; какая работает сейчас, решает тема Syntex (тёмная, светлая или как в системе).",
+        "en": "New colours for Syntex: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Sepia, high contrast and your own colours (background, panels, interface text, accent, dividers, logo, app name and note text), which can be saved as a theme with a name. The dark and the light theme are chosen apart in the add-on's settings; which one is on is decided by the theme of Syntex (dark, light or as the system)."
       },
-      "version": "1.3.0",
+      "version": "1.4.0",
       "author": "Syntex",
       "minApi": 8,
       "path": "more-themes",
@@ -89,9 +89,9 @@
         "styles.css"
       ],
       "hashes": {
-        "manifest.json": "e2402082ffcea27e350ac5bb272ba6ab81f3deb5e11e26968bc7ccfc2b7cc68b",
-        "main.js": "7afe47881bcfecaed961c3d5cf545e066f581819c586a00c79b4f49a0a52f06e",
-        "styles.css": "d3d019406e7947322c1c1b52ef147666a4f9c61402da3336dcceca785e7421eb"
+        "manifest.json": "9e4c67bddf347b6482c4dc83230514c11bb5ff7228dd7b3a398805689b17b67b",
+        "main.js": "0e8e40a780dd85ee524c9edcf12c5035ed797f19502fad9331833362b43e320b",
+        "styles.css": "4ff7537dac1e9cb7ce91f4290e7248ba32bd6338705a12683f228cefee934c37"
       }
     },
     {
