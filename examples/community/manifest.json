@@ -1,0 +1,6 @@
+{
+  "id":"community-my-example",
+  "version":"1.0.0",
+  "name":{"ru":"Мой пример","en":"My example"},
+  "description":{"ru":"Добавляет команду приветствия.","en":"Adds a greeting command."}
+}
