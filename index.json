@@ -76,10 +76,10 @@
         "en": "More Themes"
       },
       "description": {
-        "ru": "Новые цвета для Syntex: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Сепия, высокий контраст и свои цвета (фон, панели, текст интерфейса, акцент, разделители, логотип, название и текст заметок), которые можно сохранить как тему со своим названием. Тёмная и светлая тема выбираются отдельно в настройках аддона; какая работает сейчас, решает тема Syntex (тёмная, светлая или как в системе).",
-        "en": "New colours for Syntex: Nord, Dracula, Gruvbox, Solarized, Catppuccin, Sepia, high contrast and your own colours (background, panels, interface text, accent, dividers, logo, app name and note text), which can be saved as a theme with a name. The dark and the light theme are chosen apart in the add-on's settings; which one is on is decided by the theme of Syntex (dark, light or as the system)."
+        "ru": "Палитры, цветные заголовки, типографика, таблицы и разделители. Настройте светлый и тёмный режимы отдельно и сохраните свои темы.",
+        "en": "Palettes, coloured headings, typography, tables and dividers. Customise light and dark modes separately and save named themes."
       },
-      "version": "1.4.0",
+      "version": "1.5.0",
       "author": "Syntex",
       "minApi": 8,
       "path": "more-themes",
@@ -89,9 +89,9 @@
         "styles.css"
       ],
       "hashes": {
-        "manifest.json": "9e4c67bddf347b6482c4dc83230514c11bb5ff7228dd7b3a398805689b17b67b",
-        "main.js": "0e8e40a780dd85ee524c9edcf12c5035ed797f19502fad9331833362b43e320b",
-        "styles.css": "4ff7537dac1e9cb7ce91f4290e7248ba32bd6338705a12683f228cefee934c37"
+        "manifest.json": "ca5d3f3fa7df4556e4ea3d9b1c5581208bf20c940fa50da7fa8277c6b3b15418",
+        "main.js": "7bb4e75d5f67c6b3f7e75ac772c2ee2acba958e9499c28fed9e15079e5954256",
+        "styles.css": "2f74895244c9b18a65efc166ebae6ef1caa5cc00e8fa7fc5505928de1e5c1a2b"
       }
     },
     {
